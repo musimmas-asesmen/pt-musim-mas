@@ -677,12 +677,12 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'portal_asesmen_uiux_local_v11';
+      const STORAGE_KEY = 'portal_asesmen_musimmas_v2_4';
       const QUESTION_SECONDS = 10;
       const KORAN_LOCKED_SECONDS = 120;
       const VALID_VIEWS = new Set(['step-1', 'step-2', 'step-3', 'step-4', 'step-5', 'step-6', 'step-7', 'summary']);
-      let AUTO_ADVANCE_ON_EXPIRE = true;
-      let PRACTICE_MODE = false; // true = tanpa timer 10s
+      const DEFAULT_AUTO_ADVANCE = true;
+      const DEFAULT_PRACTICE_MODE = false;
 
       const INTERVIEW_BANK = [
         '1. Apa alasan Anda melamar pekerjaan di PT Musim Mas?',
@@ -756,57 +756,57 @@
 
       function buildVerbalBank() {
         const pairs = [
-            ['ANTONIM', 'PREVENTIF', 'Kuratif', ['Pencegahan', 'Waspada', 'Terukur', 'Deteksi']],
-            ['SINONIM', 'PROSEDUR', 'Mekanisme', ['Penyimpangan', 'Hambatan', 'Keputusan', 'Sanksi']],
-            ['ANTONIM', 'DEFISIT', 'Surplus', ['Kekurangan', 'Stabil', 'Negatif', 'Minimal']],
-            ['SINONIM', 'MITIGASI', 'Pengurangan risiko', ['Perluasan area', 'Penundaan', 'Pencabutan', 'Klaim']],
-            ['ANTONIM', 'TRANSPARAN', 'Buram', ['Jelas', 'Terbuka', 'Resmi', 'Akurat']],
-            ['SINONIM', 'AKUNTABEL', 'Dapat dipertanggungjawabkan', ['Rahasia', 'Sementara', 'Acak', 'Lisan']],
-            ['ANTONIM', 'KONSISTEN', 'Berubah-ubah', ['Tetap', 'Tertib', 'Lugas', 'Rutin']],
-            ['SINONIM', 'KOLABORASI', 'Kerja sama', ['Persaingan', 'Pemisahan', 'Penolakan', 'Monopoli']],
-            ['ANTONIM', 'EFISIEN', 'Boros', ['Hemat', 'Tepat', 'Cepat', 'Terarah']],
-            ['SINONIM', 'VALIDASI', 'Pengesahan', ['Penghapusan', 'Penolakan', 'Penyamaran', 'Revisi']],
-            ['ANTONIM', 'ABSTRAK', 'Konkret', ['Teoretis', 'Umum', 'Konseptual', 'Samar']],
-            ['SINONIM', 'KOMPREHENSIF', 'Menyeluruh', ['Sebagian', 'Singkat', 'Dangkal', 'Sempit']],
-            ['ANTONIM', 'STATIS', 'Dinamis', ['Diam', 'Tetap', 'Kaku', 'Tenang']],
-            ['SINONIM', 'INISIATIF', 'Prakarsa', ['Kepasifan', 'Keterpaksaan', 'Penolakan', 'Kelambanan']],
-            ['ANTONIM', 'NOMINAL', 'Riil', ['Angka', 'Label', 'Simbol', 'Tarif']],
-            ['SINONIM', 'PRIORITAS', 'Keutamaan', ['Cadangan', 'Tambahan', 'Sampingan', 'Tunda']],
-            ['ANTONIM', 'OTONOM', 'Dependen', ['Mandiri', 'Berdaulat', 'Swasembada', 'Bebas']],
-            ['SINONIM', 'VERIFIKASI', 'Pemeriksaan kebenaran', ['Pengabaian', 'Pemalsuan', 'Penghitungan', 'Penundaan']],
-            ['ANTONIM', 'PROGRESIF', 'Regresif', ['Maju', 'Berkembang', 'Inovatif', 'Modern']],
-            ['SINONIM', 'DEDIKASI', 'Pengabdian', ['Apatis', 'Kelalaian', 'Penolakan', 'Keraguan']],
-            ['ANTONIM', 'KOHEREN', 'Inkoheren', ['Padu', 'Runtut', 'Sistematis', 'Selaras']],
-            ['SINONIM', 'ESKALASI', 'Peningkatan', ['Penurunan', 'Penghentian', 'Pembekuan', 'Penyusutan']],
-            ['ANTONIM', 'SENTRALISASI', 'Desentralisasi', ['Pemusatan', 'Konsolidasi', 'Kontrol', 'Penyatuan']],
-            ['ANTONIM', 'ADAPTIF', 'Kaku', ['Tertutup', 'Lamban', 'Menolak', 'Paten']],
-            ['ANTONIM', 'AKTUAL', 'Usang', ['Terkini', 'Nyata', 'Hangat', 'Faktual']],
-            ['SINONIM', 'KUALIFIKASI', 'Persyaratan', ['Larangan', 'Pelanggaran', 'Pengecualian', 'Sengketa']],
-            ['ANTONIM', 'OPTIK', 'Gelap', ['Terang', 'Jernih', 'Bening', 'Tembus']],
-            ['SINONIM', 'REKAPITULASI', 'Ringkasan', ['Lampiran', 'Sanggahan', 'Draft', 'Arsip']],
-            ['ANTONIM', 'PRAGMATIS', 'Idealis', ['Praktis', 'Realistis', 'Fungsional', 'Efektif']],
-            ['SINONIM', 'SINKRON', 'Selaras', ['Bentrok', 'Sumbang', 'Terpisah', 'Acak']],
-            ['ANTONIM', 'SUPERIOR', 'Inferior', ['Unggul', 'Utama', 'Dominan', 'Senior']],
-            ['SINONIM', 'MANDAT', 'Kewenangan', ['Larangan', 'Kejutan', 'Beban', 'Keluhan']],
-            ['ANTONIM', 'RIGID', 'Fleksibel', ['Keras', 'Kaku', 'Tegang', 'Paten']],
-            ['SINONIM', 'KONFIRMASI', 'Penegasan', ['Penyangkalan', 'Pengaburan', 'Penundaan', 'Penghapusan']],
-            ['ANTONIM', 'EXPANSIF', 'Restriktif', ['Meluas', 'Agresif', 'Tumbuh', 'Terbuka']],
-            ['SINONIM', 'INTEGRITAS', 'Kejujuran', ['Kecurangan', 'Kelicikan', 'Keraguan', 'Kealpaan']],
-            ['SINONIM', 'KLARIFIKASI', 'Penjelasan', ['Distorsi', 'Pengaburan', 'Penyangkalan', 'Spekulasi']],
-            ['SINONIM', 'OTENTIK', 'Asli', ['Tiruan', 'Palsu', 'KW', 'Rekayasa']],
-            ['ANTONIM', 'MAYORITAS', 'Minoritas', ['Terbanyak', 'Dominan', 'Utama', 'Besar']],
-            ['SINONIM', 'KOMPENSASI', 'Imbalan', ['Denda', 'Potongan', 'Sita', 'Hukuman']],
-            ['ANTONIM', 'TRANSIEN', 'Permanen', ['Sesaat', 'Singkat', 'Sementara', 'Lewat']],
-            ['SINONIM', 'REGULASI', 'Aturan', ['Pelanggaran', 'Kekacauan', 'Anarki', 'Pengecualian']],
-            ['ANTONIM', 'AMBIGU', 'Jelas', ['Ganda', 'Kabur', 'Tak pasti', 'Rancu']],
-            ['SINONIM', 'EVALUASI', 'Penilaian', ['Pengabaian', 'Pencatatan', 'Pengiriman', 'Penyimpanan']],
-            ['ANTONIM', 'KONVERGEN', 'Divergen', ['Menyatu', 'Bertemu', 'Sepaham', 'Sejalan']],
-            ['SINONIM', 'INOVASI', 'Pembaruan', ['Pengulangan', 'Peniruan', 'Stagnasi', 'Kemunduran']],
-            ['ANTONIM', 'SPORADIS', 'Berkala', ['Jarang', 'Tersebar', 'Sesekali', 'Tak teratur']],
-            ['SINONIM', 'DISIPLIN', 'Kepatuhan', ['Kelalaian', 'Pelanggaran', 'Kebebasan', 'Kelambanan']],
-            ['ANTONIM', 'KRITIS', 'Apriori', ['Analitis', 'Evaluatif', 'Tajam', 'Teliti']],
-            ['SINONIM', 'OPTIMAL', 'Terbaik', ['Kurang', 'Batas bawah', 'Cukup', 'Sisa']],
-          ];
+          ['ANTONIM', 'PREVENTIF', 'Kuratif', ['Pencegahan', 'Waspada', 'Terukur', 'Deteksi']],
+          ['SINONIM', 'PROSEDUR', 'Mekanisme', ['Penyimpangan', 'Hambatan', 'Keputusan', 'Sanksi']],
+          ['ANTONIM', 'DEFISIT', 'Surplus', ['Kekurangan', 'Stabil', 'Negatif', 'Minimal']],
+          ['SINONIM', 'MITIGASI', 'Pengurangan risiko', ['Perluasan area', 'Penundaan', 'Pencabutan', 'Klaim']],
+          ['ANTONIM', 'TRANSPARAN', 'Buram', ['Jelas', 'Terbuka', 'Resmi', 'Akurat']],
+          ['SINONIM', 'AKUNTABEL', 'Dapat dipertanggungjawabkan', ['Rahasia', 'Sementara', 'Acak', 'Lisan']],
+          ['ANTONIM', 'KONSISTEN', 'Berubah-ubah', ['Tetap', 'Tertib', 'Lugas', 'Rutin']],
+          ['SINONIM', 'KOLABORASI', 'Kerja sama', ['Persaingan', 'Pemisahan', 'Penolakan', 'Monopoli']],
+          ['ANTONIM', 'EFISIEN', 'Boros', ['Hemat', 'Tepat', 'Cepat', 'Terarah']],
+          ['SINONIM', 'VALIDASI', 'Pengesahan', ['Penghapusan', 'Penolakan', 'Penyamaran', 'Revisi']],
+          ['ANTONIM', 'ABSTRAK', 'Konkret', ['Teoretis', 'Umum', 'Konseptual', 'Samar']],
+          ['SINONIM', 'KOMPREHENSIF', 'Menyeluruh', ['Sebagian', 'Singkat', 'Dangkal', 'Sempit']],
+          ['ANTONIM', 'STATIS', 'Dinamis', ['Diam', 'Tetap', 'Kaku', 'Tenang']],
+          ['SINONIM', 'INISIATIF', 'Prakarsa', ['Kepasifan', 'Keterpaksaan', 'Penolakan', 'Kelambanan']],
+          ['ANTONIM', 'NOMINAL', 'Riil', ['Angka', 'Label', 'Simbol', 'Tarif']],
+          ['SINONIM', 'PRIORITAS', 'Keutamaan', ['Cadangan', 'Tambahan', 'Sampingan', 'Tunda']],
+          ['ANTONIM', 'OTONOM', 'Dependen', ['Mandiri', 'Berdaulat', 'Swasembada', 'Bebas']],
+          ['SINONIM', 'VERIFIKASI', 'Pemeriksaan kebenaran', ['Pengabaian', 'Pemalsuan', 'Penghitungan', 'Penundaan']],
+          ['ANTONIM', 'PROGRESIF', 'Regresif', ['Maju', 'Berkembang', 'Inovatif', 'Modern']],
+          ['SINONIM', 'DEDIKASI', 'Pengabdian', ['Apatis', 'Kelalaian', 'Penolakan', 'Keraguan']],
+          ['ANTONIM', 'KOHEREN', 'Inkoheren', ['Padu', 'Runtut', 'Sistematis', 'Selaras']],
+          ['SINONIM', 'ESKALASI', 'Peningkatan', ['Penurunan', 'Penghentian', 'Pembekuan', 'Penyusutan']],
+          ['ANTONIM', 'SENTRALISASI', 'Desentralisasi', ['Pemusatan', 'Konsolidasi', 'Kontrol', 'Penyatuan']],
+          ['ANTONIM', 'ADAPTIF', 'Kaku', ['Tertutup', 'Lamban', 'Menolak', 'Paten']],
+          ['ANTONIM', 'AKTUAL', 'Usang', ['Terkini', 'Nyata', 'Hangat', 'Faktual']],
+          ['SINONIM', 'KUALIFIKASI', 'Persyaratan', ['Larangan', 'Pelanggaran', 'Pengecualian', 'Sengketa']],
+          ['ANTONIM', 'OPTIK', 'Gelap', ['Terang', 'Jernih', 'Bening', 'Tembus']],
+          ['SINONIM', 'REKAPITULASI', 'Ringkasan', ['Lampiran', 'Sanggahan', 'Draft', 'Arsip']],
+          ['ANTONIM', 'PRAGMATIS', 'Idealis', ['Praktis', 'Realistis', 'Fungsional', 'Efektif']],
+          ['SINONIM', 'SINKRON', 'Selaras', ['Bentrok', 'Sumbang', 'Terpisah', 'Acak']],
+          ['ANTONIM', 'SUPERIOR', 'Inferior', ['Unggul', 'Utama', 'Dominan', 'Senior']],
+          ['SINONIM', 'MANDAT', 'Kewenangan', ['Larangan', 'Kejutan', 'Beban', 'Keluhan']],
+          ['ANTONIM', 'RIGID', 'Fleksibel', ['Keras', 'Kaku', 'Tegang', 'Paten']],
+          ['SINONIM', 'KONFIRMASI', 'Penegasan', ['Penyangkalan', 'Pengaburan', 'Penundaan', 'Penghapusan']],
+          ['ANTONIM', 'EXPANSIF', 'Restriktif', ['Meluas', 'Agresif', 'Tumbuh', 'Terbuka']],
+          ['SINONIM', 'INTEGRITAS', 'Kejujuran', ['Kecurangan', 'Kelicikan', 'Keraguan', 'Kealpaan']],
+          ['SINONIM', 'KLARIFIKASI', 'Penjelasan', ['Distorsi', 'Pengaburan', 'Penyangkalan', 'Spekulasi']],
+          ['SINONIM', 'OTENTIK', 'Asli', ['Tiruan', 'Palsu', 'KW', 'Rekayasa']],
+          ['ANTONIM', 'MAYORITAS', 'Minoritas', ['Terbanyak', 'Dominan', 'Utama', 'Besar']],
+          ['SINONIM', 'KOMPENSASI', 'Imbalan', ['Denda', 'Potongan', 'Sita', 'Hukuman']],
+          ['ANTONIM', 'TRANSIEN', 'Permanen', ['Sesaat', 'Singkat', 'Sementara', 'Lewat']],
+          ['SINONIM', 'REGULASI', 'Aturan', ['Pelanggaran', 'Kekacauan', 'Anarki', 'Pengecualian']],
+          ['ANTONIM', 'AMBIGU', 'Jelas', ['Ganda', 'Kabur', 'Tak pasti', 'Rancu']],
+          ['SINONIM', 'EVALUASI', 'Penilaian', ['Pengabaian', 'Pencatatan', 'Pengiriman', 'Penyimpanan']],
+          ['ANTONIM', 'KONVERGEN', 'Divergen', ['Menyatu', 'Bertemu', 'Sepaham', 'Sejalan']],
+          ['SINONIM', 'INOVASI', 'Pembaruan', ['Pengulangan', 'Peniruan', 'Stagnasi', 'Kemunduran']],
+          ['ANTONIM', 'SPORADIS', 'Berkala', ['Jarang', 'Tersebar', 'Sesekali', 'Tak teratur']],
+          ['SINONIM', 'DISIPLIN', 'Kepatuhan', ['Kelalaian', 'Pelanggaran', 'Kebebasan', 'Kelambanan']],
+          ['ANTONIM', 'KRITIS', 'Apriori', ['Analitis', 'Evaluatif', 'Tajam', 'Teliti']],
+          ['SINONIM', 'OPTIMAL', 'Terbaik', ['Kurang', 'Batas bawah', 'Cukup', 'Sisa']],
+        ];
         const rng = seededRand(20261224);
         return pairs.map(([kind, word, correct, pool], i) => {
           const distractors = pickDistractors(pool, correct, rng, 3);
@@ -892,14 +892,14 @@
           const num = String(1000 + ((i * 173 + 297) % 8999));
           const target = `${p}-${num}-${s}`;
           const mutate = (str, kind) => {
-              const chars = str.split('');
-              const idx = chars.findIndex((c, charPos) => /[0-9A-Z]/.test(c) && charPos > 3);
-              const mutPos = idx >= 0 ? idx : 5;
-              if (kind === 'swap' && mutPos + 1 < chars.length) [chars[mutPos], chars[mutPos + 1]] = [chars[mutPos + 1], chars[mutPos]];
-              else if (/[0-9]/.test(chars[mutPos])) chars[mutPos] = String((Number(chars[mutPos]) + 1) % 10);
-              else chars[mutPos] = chars[mutPos] === 'A' ? 'B' : 'A';
-              return chars.join('');
-            };
+            const chars = str.split('');
+            const idx = chars.findIndex((c, charPos) => /[0-9A-Z]/.test(c) && charPos > 3);
+            const mutPos = idx >= 0 ? idx : 5;
+            if (kind === 'swap' && mutPos + 1 < chars.length) [chars[mutPos], chars[mutPos + 1]] = [chars[mutPos + 1], chars[mutPos]];
+            else if (/[0-9]/.test(chars[mutPos])) chars[mutPos] = String((Number(chars[mutPos]) + 1) % 10);
+            else chars[mutPos] = chars[mutPos] === 'A' ? 'B' : 'A';
+            return chars.join('');
+          };
           const askDiff = i % 3 === 0;
           const correct = askDiff ? mutate(target, 'swap') : target;
           const distractors = askDiff ? [target, mutate(target, 'num'), mutate(target, 'alpha')] : [mutate(target, 'swap'), mutate(target, 'num'), mutate(target, 'alpha')];
@@ -913,65 +913,65 @@
       }
 
       function buildPersonalityBank() {
-          const scenarios = [
-            ['Saat antrean pelayanan membludak dan warga mulai mengeluh, sikap Anda...', 'Menjelaskan antrean secara jujur dan memberi estimasi giliran', 'Meminta warga menunggu di luar tanpa penjelasan', 'Memanggil kenalan terlebih dahulu agar cepat selesai', 'Menutup loket sementara tanpa pemberitahuan'],
-            ['Ketika menemukan selisih angka pada rekap harian sebelum dikirim, Anda...', 'Menelusuri sumber transaksi dan melaporkannya sebelum finalisasi', 'Mengirim rekap apa adanya agar tidak terlambat', 'Membulatkan angka agar terlihat seimbang', 'Membiarkan bagian lain yang mengoreksi besok'],
-            ['Jika prosedur keselamatan (K3) baru terasa lebih panjang dari biasanya, Anda...', 'Tetap menjalankannya lalu mencatat usulan efisiensi saat evaluasi', 'Melewati langkah yang dianggap tidak perlu saat sibuk', 'Menunggu teguran pengawas baru memakai APD', 'Meminta rekan lain menandatangani ceklis'],
-            ['Dalam rapat koordinasi lintas instansi yang memanas, peran Anda...', 'Mencatat poin fakta dan mengarahkan diskusi ke solusi', 'Ikut membela posisi unit sendiri secara emosional', 'Diam total dan tidak membuat notulensi', 'Memotong pembicaraan pihak lain agar cepat selesai'],
-            ['Saat mendapat permintaan tugas mendadak 20 menit sebelum jam pulang, Anda...', 'Menilai urgensi bersama atasan dan menyepakati batas waktu realistis', 'Langsung pulang karena jam kerja sudah habis', 'Mengerjakan asal jadi demi menggugurkan kewajiban', 'Menyebarkan keluhan ke grup kerja'],
-            ['Jika rekan satu tim sakit dan beban kerja terbagi ulang, Anda...', 'Mengambil bagian prioritas yang realistis dan memberi kabar ke tim', 'Menolak membantu karena bukan jobdesk tertulis', 'Mengeluh keras di depan pelanggan', 'Menunda seluruh pekerjaan sampai esok'],
-            ['Ketika instruksi lisan atasan bertentangan dengan SOP tertulis, Anda...', 'Mengonfirmasi ulang secara sopan agar dasar keputusannya jelas', 'Mengikuti instruksi lisan diam-diam tanpa catatan', 'Mengabaikan instruksi atasan sepenuhnya', 'Menyalahkan bagian SOP di depan umum'],
-            ['Saat menerima dokumen dengan data belum lengkap menjelang tenggat, Anda...', 'Menandai bagian kosong dan meminta kelengkapan sebelum disahkan', 'Mengisi perkiraan agar form tampak penuh', 'Menyetujui saja demi mengejar waktu', 'Menyembunyikan dokumen di laci'],
-            ['Jika melihat rekan kerja membuang limbah/material tidak sesuai jalur, Anda...', 'Mengingatkan secara langsung dan mengarahkan ke wadah yang benar', 'Membiarkan karena takut menyinggung', 'Melaporkan secara diam-diam tanpa bukti', 'Ikut membuang di tempat yang sama'],
-            ['Ketika alat kerja mulai mengeluarkan bunyi tidak wajar, tindakan pertama Anda...', 'Menghentikan pemakaian sesuai prosedur dan melapor ke teknisi', 'Terus memaksa memakai sampai benar-benar rusak', 'Memukul bodi alat agar bunyinya hilang', 'Memindahkan alat ke shift berikutnya tanpa pesan'],
-            ['Saat hasil kerja Anda mendapat kritik tajam saat evaluasi, sikap Anda...', 'Mencatat poin koreksi dan menguji perbaikan pada tugas berikutnya', 'Membela diri panjang lebar tanpa melihat data', 'Merasa tersinggung dan menutup komunikasi', 'Mencari kesalahan rekan lain'],
-            ['Jika target harian tertinggal di tengah shift, strategi Anda...', 'Memangkas distraksi dan fokus pada item bernilai tertinggi', 'Mempercepat gerakan tanpa mengecek ketelitian', 'Menyerah dan menunggu pergantian shift', 'Meminta rekan lain mengerjakan bagian Anda'],
-            ['Ketika harus bekerja sendirian di pos yang sepi, Anda...', 'Menjaga disiplin ceklis dan waktu pelaporan seperti biasa', 'Mengurangi frekuensi pengecekan karena tidak diawasi', 'Meninggalkan pos lebih awal beberapa menit', 'Mengabaikan catatan serah terima'],
-            ['Jika pemohon mengajukan pertanyaan di luar kewenangan Anda, Anda...', 'Mengarahkan ke unit/pejabat berwenang dengan informasi yang tepat', 'Mengarang jawaban agar terlihat menguasai', 'Menjawab ketus agar pemohon pergi', 'Menutup telepon/loket tanpa rujukan'],
-            ['Saat sistem/aplikasi pencatatan mengalami gangguan sesaat, Anda...', 'Mencatat manual di lembar cadangan lalu sinkronkan setelah pulih', 'Menghentikan seluruh aktivitas sampai besok', 'Menebak saldo/status dari ingatan', 'Menghapus riwayat error'],
-            ['Jika Anda melakukan kesalahan input yang sudah telanjur terkirim, Anda...', 'Segera melapor, mengajukan revisi resmi, dan mendokumentasikannya', 'Menunggu apakah ada yang menyadari', 'Menghapus pesan/log tanpa memberi tahu atasan', 'Menimpanya dengan data baru tanpa keterangan'],
-            ['Ketika pembagian tugas terasa kurang merata dalam kelompok, Anda...', 'Mengajukan evaluasi beban kerja berbasis data saat briefing', 'Mogok kerja di tengah jam operasional', 'Menyindir rekan secara terbuka', 'Menyimpan dendam tanpa diskusi'],
-            ['Saat harus menjelaskan aturan teknis kepada warga awam, cara Anda...', 'Menggunakan bahasa sederhana dan contoh nyata', 'Membacakan pasal/istilah teknis secara cepat', 'Meminta warga membaca sendiri brosur', 'Mengabaikan pertanyaan lanjutan'],
-            ['Jika menemukan barang inventaris rusak saat serah terima shift, Anda...', 'Mencatat kondisi aktual di berita acara sebelum menandatangani', 'Menandatangani saja agar cepat selesai', 'Menyembunyikan barang rusak di sudut ruang', 'Menuduh shift sebelumnya tanpa cek'],
-            ['Ketika jadwal lembur diumumkan mendadak dan Anda ada keperluan, Anda...', 'Menyampaikan kendala secara jujur dan mencari solusi pengganti', 'Menghilang tanpa kabar saat jam pulang', 'Menerima dengan terpaksa lalu bekerja lambat', 'Menolak lewat pesan singkat tanpa alasan'],
-            ['Jika rekan baru terlihat bingung menjalankan alur kerja, Anda...', 'Membimbing langkah dasarnya dan menunjukkan referensi SOP', 'Membiarkannya mencoba-coba sendiri', 'Menertawakan kesalahannya di depan tim', 'Mengambil alih semua tugasnya agar cepat'],
-            ['Saat menghadapi dua komplain yang sama-sama mendesak, Anda...', 'Menentukan urutan berdasarkan risiko keselamatan/dampak layanan', 'Melayani yang paling keras suaranya saja', 'Melayani secara acak tanpa catatan', 'Meminta keduanya menunggu tanpa kepastian'],
-            ['Jika data laporan mingguan memiliki format berbeda antar-unit, Anda...', 'Menstandarkan kolom sesuai template dan mencantumkan catatan', 'Menghapus baris yang berbeda formatnya', 'Menggabungkan secara kasar tanpa cek total', 'Menolak menyusun rekap'],
-            ['Ketika diberikan kepercayaan memegang akses/akun operasional, Anda...', 'Menjaga kredensial dan memakai akses hanya untuk tugas resmi', 'Membagikan akses ke teman agar saling bantu', 'Mencatat sandi di tempat terbuka', 'Membiarkan sesi login terbuka tanpa pengawasan'],
-            ['Saat rapat berakhir tanpa keputusan jelas padahal tenggat dekat, Anda...', 'Merangkum opsi keputusan dan meminta penegasan PIC ke pimpinan', 'Menunggu sampai tenggat terlewati', 'Mengambil keputusan sepihak di luar batas wewenang', 'Menganggap rapat tidak berguna'],
-            ['Jika melihat rekan kerja kelelahan hingga berpotensi salah hitung, Anda...', 'Menawarkan jeda singkat atau saling cek silang hasil', 'Membiarkannya karena bukan urusan pribadi', 'Mengambil alih dengan nada merendahkan', 'Melaporkan ke HR tanpa bicara dulu'],
-            ['Saat menyusun rencana kerja harian, pendekatan Anda...', 'Memecah target besar menjadi langkah terukur dengan buffer waktu', 'Menulis daftar panjang tanpa urutan prioritas', 'Mengandalkan ingatan tanpa catatan', 'Menunda penyusunan sampai siang'],
-            ['Jika ada perubahan kebijakan yang memengaruhi alur arsip, Anda...', 'Memperbarui penamaan/folder dan menginformasikan ke tim', 'Tetap memakai format lama karena sudah hafal', 'Mencampur arsip lama dan baru tanpa label', 'Menghapus file lama'],
-            ['Saat menerima pujian atas keberhasilan tim, sikap Anda...', 'Mengapresiasi kontribusi anggota tim dan dokumen pendukungnya', 'Mengklaim keberhasilan tersebut sebagai usaha pribadi', 'Meremehkan capaian tim', 'Mengabaikan umpan balik'],
-            ['Jika ada selisih kecil pada kas/stok yang bisa dijelaskan nota, Anda...', 'Melampirkan bukti transaksi dan meminta verifikasi ulang', 'Menutup selisih dengan catatan umum', 'Menahan nota agar tidak diperiksa', 'Mengabaikan selisihnya'],
-            ['Ketika diminta menguji fitur/alur baru sebelum rilis, Anda...', 'Menguji skenario normal maupun kasus ekstrem dan mencatat bug', 'Hanya mengeklik halaman depan saja', 'Menyatakan aman tanpa mencoba', 'Menunda pengujian hingga hari H'],
-            ['Jika atasan sedang sibuk namun ada isu penting, cara melapor Anda...', 'Menyiapkan ringkasan 3 poin singkat beserta opsi solusi', 'Mengirim cerita panjang tanpa inti masalah', 'Menunggu berhari-hari sampai lupa', 'Meneruskan ke pihak luar'],
-            ['Saat bekerja di bawah tekanan waktu, kualitas yang Anda jaga adalah...', 'Akurasi angka, kelengkapan lampiran, dan kepatuhan SOP', 'Kecepatan klik semata meski banyak typo', 'Tampilan luar saja tanpa cek isi', 'Pengurangan jumlah item yang diperiksa'],
-            ['Jika menemukan celah pemborosan ATK/bahan habis pakai, Anda...', 'Mengusulkan pengaturan ulang porsi dan pemantauan stok', 'Mengambil stok berlebih untuk cadangan pribadi', 'Membiarkan karena anggaran bukan milik Anda', 'Mengurangi kualitas layanan'],
-            ['Saat harus berkoordinasi jarak jauh (chat/telepon), Anda...', 'Menulis instruksi jelas, tenggat, dan meminta konfirmasi baca', 'Mengirim pesan terpotong-potong tanpa konteks', 'Mengasumsikan lawan bicara sudah paham', 'Menghilang setelah mengirim tugas'],
-            ['Jika terjadi miskomunikasi dengan warga/klien, langkah Anda...', 'Meminta maaf atas ketidaknyamanan dan meluruskan fakta dengan tenang', 'Berdebat untuk membuktikan siapa yang benar', 'Menyalahkan bagian lain', 'Memutus komunikasi'],
-            ['Saat serah terima shift malam ke pagi, informasi utama Anda...', 'Status pekerjaan berjalan, kendala aktif, dan angka terakhir', 'Hanya ucapan salam singkat', 'Catatan tulisan tangan yang tidak terbaca', 'Tidak ada catatan sama sekali'],
-            ['Jika target tim gagal tercapai karena faktor eksternal, Anda...', 'Menyusun analisis akar masalah berbasis bukti untuk perbaikan', 'Mencari kambing hitam di internal', 'Menutup laporan tanpa evaluasi', 'Menyalahkan kondisi secara fatalistik'],
-            ['Saat harus membaca dokumen panjang sebelum rapat, Anda...', 'Menandai poin kunci, angka penting, dan pertanyaan klarifikasi', 'Melewatkan bacaan dan baru membaca saat rapat', 'Hanya membaca judul', 'Mengabaikan lampiran'],
-            ['Jika ada rekan yang sering terlambat menyerahkan data, Anda...', 'Mengingatkan lebih awal dengan jadwal antara yang disepakati', 'Memarahi di grup bersama', 'Menutupi keterlambatannya terus-menerus', 'Membiarkan rekap molor'],
-            ['Saat bekerja pada dua proyek dengan aturan berbeda, Anda...', 'Memisahkan folder, checklist, dan aturan tiap proyek secara tegas', 'Mencampur template agar cepat', 'Menyamakan standar tanpa cek', 'Bingung dan menunda keduanya'],
-            ['Jika melihat potensi bahaya terpeleset/jatuh di jalur kerja, Anda...', 'Memberi tanda peringatan sementara dan segera menindaklanjuti', 'Melangkahi saja karena terburu-buru', 'Memfoto saja tanpa melapor', 'Menunggu kecelakaan terjadi'],
-            ['Saat diminta memberikan masukan untuk rekan sejawat, Anda...', 'Menyampaikan secara objektif, spesifik, dan konstruktif', 'Memberi kritik personal', 'Hanya memuji basa-basi', 'Menghindari memberi masukan'],
-            ['Jika waktu pengerjaan lebih cepat dari perkiraan, Anda...', 'Melakukan quality check ulang lalu membantu tugas prioritas lain', 'Menganggur dan menyembunyikan sisa waktu', 'Pulang lebih awal tanpa izin', 'Mengabaikan pengecekan akhir'],
-            ['Saat mengisi log aktivitas harian, prinsip Anda...', 'Mencatat waktu, output, dan status secara jujur dan ringkas', 'Mengisi asal terisi di akhir bulan', 'Melebih-lebihkan durasi kerja', 'Mengosongkan log'],
-            ['Jika terjadi perbedaan penafsiran atas formulir isian, Anda...', 'Merujuk ke panduan resmi dan menyepakati definisi tertulis', 'Mengisi sesuai selera masing-masing', 'Mengabaikan kolom yang membingungkan', 'Menyalin isian orang lain'],
-            ['Saat menghadapi perubahan alat/software kerja, Anda...', 'Mencoba fitur intinya, membaca panduan, dan mencatat kendala', 'Menolak migrasi tanpa mencoba', 'Meminta orang lain mengerjakan semua input', 'Mengeluh di media sosial'],
-            ['Jika ada tamu/peserta datang tanpa jadwal di luar jam layanan, Anda...', 'Menjelaskan jam layanan resmi dan memberi opsi jadwal berikutnya', 'Mengusir dengan nada kasar', 'Menerima tanpa pencatatan', 'Mengalihkan ke rekan lain tanpa info'],
-            ['Saat melakukan rekap akhir bulan, langkah terakhir Anda...', 'Rekonsiliasi total, cek duplikasi, dan arsipkan versi final', 'Langsung export tanpa cek ulang', 'Menyimpan di folder acak', 'Mengirim file draft'],
-            ['Jika diberi tanggung jawab memimpin briefing singkat, Anda...', 'Membuka tepat waktu, menyampaikan agenda inti, dan menutup jelas', 'Berbicara berputar-putar tanpa target', 'Membaca teks tanpa kontak mata', 'Melewatkan poin keselamatan'],
-          ];
-          return scenarios.map(([q, A, B, C, D], i) => ({
-            id: `p${i + 1}`,
-            no: i + 1,
-            q: `[#${i + 1}] ${q}`,
-            options: { A, B, C, D },
-          }));
-        }
+        const scenarios = [
+          ['Saat antrean pelayanan membludak dan warga mulai mengeluh, sikap Anda...', 'Menjelaskan antrean secara jujur dan memberi estimasi giliran', 'Meminta warga menunggu di luar tanpa penjelasan', 'Memanggil kenalan terlebih dahulu agar cepat selesai', 'Menutup loket sementara tanpa pemberitahuan'],
+          ['Ketika menemukan selisih angka pada rekap harian sebelum dikirim, Anda...', 'Menelusuri sumber transaksi dan melaporkannya sebelum finalisasi', 'Mengirim rekap apa adanya agar tidak terlambat', 'Membulatkan angka agar terlihat seimbang', 'Membiarkan bagian lain yang mengoreksi besok'],
+          ['Jika prosedur keselamatan (K3) baru terasa lebih panjang dari biasanya, Anda...', 'Tetap menjalankannya lalu mencatat usulan efisiensi saat evaluasi', 'Melewati langkah yang dianggap tidak perlu saat sibuk', 'Menunggu teguran pengawas baru memakai APD', 'Meminta rekan lain menandatangani ceklis'],
+          ['Dalam rapat koordinasi lintas instansi yang memanas, peran Anda...', 'Mencatat poin fakta dan mengarahkan diskusi ke solusi', 'Ikut membela posisi unit sendiri secara emosional', 'Diam total dan tidak membuat notulensi', 'Memotong pembicaraan pihak lain agar cepat selesai'],
+          ['Saat mendapat permintaan tugas mendadak 20 menit sebelum jam pulang, Anda...', 'Menilai urgensi bersama atasan dan menyepakati batas waktu realistis', 'Langsung pulang karena jam kerja sudah habis', 'Mengerjakan asal jadi demi menggugurkan kewajiban', 'Menyebarkan keluhan ke grup kerja'],
+          ['Jika rekan satu tim sakit dan beban kerja terbagi ulang, Anda...', 'Mengambil bagian prioritas yang realistis dan memberi kabar ke tim', 'Menolak membantu karena bukan jobdesk tertulis', 'Mengeluh keras di depan pelanggan', 'Menunda seluruh pekerjaan sampai esok'],
+          ['Ketika instruksi lisan atasan bertentangan dengan SOP tertulis, Anda...', 'Mengonfirmasi ulang secara sopan agar dasar keputusannya jelas', 'Mengikuti instruksi lisan diam-diam tanpa catatan', 'Mengabaikan instruksi atasan sepenuhnya', 'Menyalahkan bagian SOP di depan umum'],
+          ['Saat menerima dokumen dengan data belum lengkap menjelang tenggat, Anda...', 'Menandai bagian kosong dan meminta kelengkapan sebelum disahkan', 'Mengisi perkiraan agar form tampak penuh', 'Menyetujui saja demi mengejar waktu', 'Menyembunyikan dokumen di laci'],
+          ['Jika melihat rekan kerja membuang limbah/material tidak sesuai jalur, Anda...', 'Mengingatkan secara langsung dan mengarahkan ke wadah yang benar', 'Membiarkan karena takut menyinggung', 'Melaporkan secara diam-diam tanpa bukti', 'Ikut membuang di tempat yang sama'],
+          ['Ketika alat kerja mulai mengeluarkan bunyi tidak wajar, tindakan pertama Anda...', 'Menghentikan pemakaian sesuai prosedur dan melapor ke teknisi', 'Terus memaksa memakai sampai benar-benar rusak', 'Memukul bodi alat agar bunyinya hilang', 'Memindahkan alat ke shift berikutnya tanpa pesan'],
+          ['Saat hasil kerja Anda mendapat kritik tajam saat evaluasi, sikap Anda...', 'Mencatat poin koreksi dan menguji perbaikan pada tugas berikutnya', 'Membela diri panjang lebar tanpa melihat data', 'Merasa tersinggung dan menutup komunikasi', 'Mencari kesalahan rekan lain'],
+          ['Jika target harian tertinggal di tengah shift, strategi Anda...', 'Memangkas distraksi dan fokus pada item bernilai tertinggi', 'Mempercepat gerakan tanpa mengecek ketelitian', 'Menyerah dan menunggu pergantian shift', 'Meminta rekan lain mengerjakan bagian Anda'],
+          ['Ketika harus bekerja sendirian di pos yang sepi, Anda...', 'Menjaga disiplin ceklis dan waktu pelaporan seperti biasa', 'Mengurangi frekuensi pengecekan karena tidak diawasi', 'Meninggalkan pos lebih awal beberapa menit', 'Mengabaikan catatan serah terima'],
+          ['Jika pemohon mengajukan pertanyaan di luar kewenangan Anda, Anda...', 'Mengarahkan ke unit/pejabat berwenang dengan informasi yang tepat', 'Mengarang jawaban agar terlihat menguasai', 'Menjawab ketus agar pemohon pergi', 'Menutup telepon/loket tanpa rujukan'],
+          ['Saat sistem/aplikasi pencatatan mengalami gangguan sesaat, Anda...', 'Mencatat manual di lembar cadangan lalu sinkronkan setelah pulih', 'Menghentikan seluruh aktivitas sampai besok', 'Menebak saldo/status dari ingatan', 'Menghapus riwayat error'],
+          ['Jika Anda melakukan kesalahan input yang sudah telanjur terkirim, Anda...', 'Segera melapor, mengajukan revisi resmi, dan mendokumentasikannya', 'Menunggu apakah ada yang menyadari', 'Menghapus pesan/log tanpa memberi tahu atasan', 'Menimpanya dengan data baru tanpa keterangan'],
+          ['Ketika pembagian tugas terasa kurang merata dalam kelompok, Anda...', 'Mengajukan evaluasi beban kerja berbasis data saat briefing', 'Mogok kerja di tengah jam operasional', 'Menyindir rekan secara terbuka', 'Menyimpan dendam tanpa diskusi'],
+          ['Saat harus menjelaskan aturan teknis kepada warga awam, cara Anda...', 'Menggunakan bahasa sederhana dan contoh nyata', 'Membacakan pasal/istilah teknis secara cepat', 'Meminta warga membaca sendiri brosur', 'Mengabaikan pertanyaan lanjutan'],
+          ['Jika menemukan barang inventaris rusak saat serah terima shift, Anda...', 'Mencatat kondisi aktual di berita acara sebelum menandatangani', 'Menandatangani saja agar cepat selesai', 'Menyembunyikan barang rusak di sudut ruang', 'Menuduh shift sebelumnya tanpa cek'],
+          ['Ketika jadwal lembur diumumkan mendadak dan Anda ada keperluan, Anda...', 'Menyampaikan kendala secara jujur dan mencari solusi pengganti', 'Menghilang tanpa kabar saat jam pulang', 'Menerima dengan terpaksa lalu bekerja lambat', 'Menolak lewat pesan singkat tanpa alasan'],
+          ['Jika rekan baru terlihat bingung menjalankan alur kerja, Anda...', 'Membimbing langkah dasarnya dan menunjukkan referensi SOP', 'Membiarkannya mencoba-coba sendiri', 'Menertawakan kesalahannya di depan tim', 'Mengambil alih semua tugasnya agar cepat'],
+          ['Saat menghadapi dua komplain yang sama-sama mendesak, Anda...', 'Menentukan urutan berdasarkan risiko keselamatan/dampak layanan', 'Melayani yang paling keras suaranya saja', 'Melayani secara acak tanpa catatan', 'Meminta keduanya menunggu tanpa kepastian'],
+          ['Jika data laporan mingguan memiliki format berbeda antar-unit, Anda...', 'Menstandarkan kolom sesuai template dan mencantumkan catatan', 'Menghapus baris yang berbeda formatnya', 'Menggabungkan secara kasar tanpa cek total', 'Menolak menyusun rekap'],
+          ['Ketika diberikan kepercayaan memegang akses/akun operasional, Anda...', 'Menjaga kredensial dan memakai akses hanya untuk tugas resmi', 'Membagikan akses ke teman agar saling bantu', 'Mencatat sandi di tempat terbuka', 'Membiarkan sesi login terbuka tanpa pengawasan'],
+          ['Saat rapat berakhir tanpa keputusan jelas padahal tenggat dekat, Anda...', 'Merangkum opsi keputusan dan meminta penegasan PIC ke pimpinan', 'Menunggu sampai tenggat terlewati', 'Mengambil keputusan sepihak di luar batas wewenang', 'Menganggap rapat tidak berguna'],
+          ['Jika melihat rekan kerja kelelahan hingga berpotensi salah hitung, Anda...', 'Menawarkan jeda singkat atau saling cek silang hasil', 'Membiarkannya karena bukan urusan pribadi', 'Mengambil alih dengan nada merendahkan', 'Melaporkan ke HR tanpa bicara dulu'],
+          ['Saat menyusun rencana kerja harian, pendekatan Anda...', 'Memecah target besar menjadi langkah terukur dengan buffer waktu', 'Menulis daftar panjang tanpa urutan prioritas', 'Mengandalkan ingatan tanpa catatan', 'Menunda penyusunan sampai siang'],
+          ['Jika ada perubahan kebijakan yang memengaruhi alur arsip, Anda...', 'Memperbarui penamaan/folder dan menginformasikan ke tim', 'Tetap memakai format lama karena sudah hafal', 'Mencampur arsip lama dan baru tanpa label', 'Menghapus file lama'],
+          ['Saat menerima pujian atas keberhasilan tim, sikap Anda...', 'Mengapresiasi kontribusi anggota tim dan dokumen pendukungnya', 'Mengklaim keberhasilan tersebut sebagai usaha pribadi', 'Meremehkan capaian tim', 'Mengabaikan umpan balik'],
+          ['Jika ada selisih kecil pada kas/stok yang bisa dijelaskan nota, Anda...', 'Melampirkan bukti transaksi dan meminta verifikasi ulang', 'Menutup selisih dengan catatan umum', 'Menahan nota agar tidak diperiksa', 'Mengabaikan selisihnya'],
+          ['Ketika diminta menguji fitur/alur baru sebelum rilis, Anda...', 'Menguji skenario normal maupun kasus ekstrem dan mencatat bug', 'Hanya mengeklik halaman depan saja', 'Menyatakan aman tanpa mencoba', 'Menunda pengujian hingga hari H'],
+          ['Jika atasan sedang sibuk namun ada isu penting, cara melapor Anda...', 'Menyiapkan ringkasan 3 poin singkat beserta opsi solusi', 'Mengirim cerita panjang tanpa inti masalah', 'Menunggu berhari-hari sampai lupa', 'Meneruskan ke pihak luar'],
+          ['Saat bekerja di bawah tekanan waktu, kualitas yang Anda jaga adalah...', 'Akurasi angka, kelengkapan lampiran, dan kepatuhan SOP', 'Kecepatan klik semata meski banyak typo', 'Tampilan luar saja tanpa cek isi', 'Pengurangan jumlah item yang diperiksa'],
+          ['Jika menemukan celah pemborosan ATK/bahan habis pakai, Anda...', 'Mengusulkan pengaturan ulang porsi dan pemantauan stok', 'Mengambil stok berlebih untuk cadangan pribadi', 'Membiarkan karena anggaran bukan milik Anda', 'Mengurangi kualitas layanan'],
+          ['Saat harus berkoordinasi jarak jauh (chat/telepon), Anda...', 'Menulis instruksi jelas, tenggat, dan meminta konfirmasi baca', 'Mengirim pesan terpotong-potong tanpa konteks', 'Mengasumsikan lawan bicara sudah paham', 'Menghilang setelah mengirim tugas'],
+          ['Jika terjadi miskomunikasi dengan warga/klien, langkah Anda...', 'Meminta maaf atas ketidaknyamanan dan meluruskan fakta dengan tenang', 'Berdebat untuk membuktikan siapa yang benar', 'Menyalahkan bagian lain', 'Memutus komunikasi'],
+          ['Saat serah terima shift malam ke pagi, informasi utama Anda...', 'Status pekerjaan berjalan, kendala aktif, dan angka terakhir', 'Hanya ucapan salam singkat', 'Catatan tulisan tangan yang tidak terbaca', 'Tidak ada catatan sama sekali'],
+          ['Jika target tim gagal tercapai karena faktor eksternal, Anda...', 'Menyusun analisis akar masalah berbasis bukti untuk perbaikan', 'Mencari kambing hitam di internal', 'Menutup laporan tanpa evaluasi', 'Menyalahkan kondisi secara fatalistik'],
+          ['Saat harus membaca dokumen panjang sebelum rapat, Anda...', 'Menandai poin kunci, angka penting, dan pertanyaan klarifikasi', 'Melewatkan bacaan dan baru membaca saat rapat', 'Hanya membaca judul', 'Mengabaikan lampiran'],
+          ['Jika ada rekan yang sering terlambat menyerahkan data, Anda...', 'Mengingatkan lebih awal dengan jadwal antara yang disepakati', 'Memarahi di grup bersama', 'Menutupi keterlambatannya terus-menerus', 'Membiarkan rekap molor'],
+          ['Saat bekerja pada dua proyek dengan aturan berbeda, Anda...', 'Memisahkan folder, checklist, dan aturan tiap proyek secara tegas', 'Mencampur template agar cepat', 'Menyamakan standar tanpa cek', 'Bingung dan menunda keduanya'],
+          ['Jika melihat potensi bahaya terpeleset/jatuh di jalur kerja, Anda...', 'Memberi tanda peringatan sementara dan segera menindaklanjuti', 'Melangkahi saja karena terburu-buru', 'Memfoto saja tanpa melapor', 'Menunggu kecelakaan terjadi'],
+          ['Saat diminta memberikan masukan untuk rekan sejawat, Anda...', 'Menyampaikan secara objektif, spesifik, dan konstruktif', 'Memberi kritik personal', 'Hanya memuji basa-basi', 'Menghindari memberi masukan'],
+          ['Jika waktu pengerjaan lebih cepat dari perkiraan, Anda...', 'Melakukan quality check ulang lalu membantu tugas prioritas lain', 'Menganggur dan menyembunyikan sisa waktu', 'Pulang lebih awal tanpa izin', 'Mengabaikan pengecekan akhir'],
+          ['Saat mengisi log aktivitas harian, prinsip Anda...', 'Mencatat waktu, output, dan status secara jujur dan ringkas', 'Mengisi asal terisi di akhir bulan', 'Melebih-lebihkan durasi kerja', 'Mengosongkan log'],
+          ['Jika terjadi perbedaan penafsiran atas formulir isian, Anda...', 'Merujuk ke panduan resmi dan menyepakati definisi tertulis', 'Mengisi sesuai selera masing-masing', 'Mengabaikan kolom yang membingungkan', 'Menyalin isian orang lain'],
+          ['Saat menghadapi perubahan alat/software kerja, Anda...', 'Mencoba fitur intinya, membaca panduan, dan mencatat kendala', 'Menolak migrasi tanpa mencoba', 'Meminta orang lain mengerjakan semua input', 'Mengeluh di media sosial'],
+          ['Jika ada tamu/peserta datang tanpa jadwal di luar jam layanan, Anda...', 'Menjelaskan jam layanan resmi dan memberi opsi jadwal berikutnya', 'Mengusir dengan nada kasar', 'Menerima tanpa pencatatan', 'Mengalihkan ke rekan lain tanpa info'],
+          ['Saat melakukan rekap akhir bulan, langkah terakhir Anda...', 'Rekonsiliasi total, cek duplikasi, dan arsipkan versi final', 'Langsung export tanpa cek ulang', 'Menyimpan di folder acak', 'Mengirim file draft'],
+          ['Jika diberi tanggung jawab memimpin briefing singkat, Anda...', 'Membuka tepat waktu, menyampaikan agenda inti, dan menutup jelas', 'Berbicara berputar-putar tanpa target', 'Membaca teks tanpa kontak mata', 'Melewatkan poin keselamatan'],
+        ];
+        return scenarios.map(([q, A, B, C, D], i) => ({
+          id: `p${i + 1}`,
+          no: i + 1,
+          q: `[#${i + 1}] ${q}`,
+          options: { A, B, C, D },
+        }));
+      }
 
       function buildKoranBank() {
         const rng = seededRand(77701);
@@ -1028,6 +1028,8 @@
           questionTimers: {},
           stepStarted: { 'step-2': false, 'step-3': false, 'step-4': false, 'step-5': false },
           timerPausedByStep: { 'step-2': false, 'step-3': false, 'step-4': false, 'step-5': false },
+          practiceMode: DEFAULT_PRACTICE_MODE,
+          autoAdvanceOnExpire: DEFAULT_AUTO_ADVANCE,
           koran: { duration: KORAN_LOCKED_SECONDS, remaining: KORAN_LOCKED_SECONDS, running: false, paused: false, startedOnce: false, currentIndex: 0, answers: {}, history: [] },
           updatedAt: new Date().toISOString(),
         };
@@ -1075,6 +1077,8 @@
             deretFocusIndex: clampIndex(parsed.deretFocusIndex, DERET_BANK.length - 1),
             ketelitianFocusIndex: clampIndex(parsed.ketelitianFocusIndex, KETELITIAN_BANK.length - 1),
             personalityFocusIndex: clampIndex(parsed.personalityFocusIndex, PERSONALITY_BANK.length - 1),
+            practiceMode: typeof parsed.practiceMode === 'boolean' ? parsed.practiceMode : def.practiceMode,
+            autoAdvanceOnExpire: typeof parsed.autoAdvanceOnExpire === 'boolean' ? parsed.autoAdvanceOnExpire : def.autoAdvanceOnExpire,
             koran: {
               ...def.koran,
               ...parsedKoran,
@@ -1087,13 +1091,35 @@
         } catch (_) { return defaultState(); }
       }
 
+      function isPracticeMode() { return Boolean(state.practiceMode); }
+      function isAutoAdvance() { return state.autoAdvanceOnExpire !== false; }
+
+      function syncModeButtons() {
+        const practiceBtn = document.getElementById('btn-toggle-practice-mode');
+        const lockBtn = document.getElementById('btn-toggle-lock-mode');
+        if (practiceBtn) practiceBtn.textContent = isPracticeMode() ? 'Latihan' : 'Standar';
+        if (lockBtn) lockBtn.textContent = isAutoAdvance() ? 'Auto-Next: ON' : 'Auto-Next: OFF';
+      }
+
+      function hydrateFilters() {
+        document.querySelectorAll('[data-filter-step]').forEach((sel) => {
+          const stepId = sel.dataset.filterStep;
+          const val = state.filters?.[stepId] || 'all';
+          sel.value = ['all', 'unanswered', 'expired'].includes(val) ? val : 'all';
+        });
+      }
+
       function saveState(label = 'Tersimpan lokal') {
         try {
           state.updatedAt = new Date().toISOString();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           const statusEl = document.getElementById('save-status-text');
           if (statusEl) statusEl.textContent = label;
-        } catch (_) {}
+        } catch (_) {
+          const statusEl = document.getElementById('save-status-text');
+          if (statusEl) statusEl.textContent = 'Gagal simpan lokal';
+          if (typeof showToast === 'function') showToast('Penyimpanan lokal penuh atau diblokir browser.', true);
+        }
       }
 
       function getQuestionTimer(qid) {
@@ -1102,7 +1128,7 @@
       }
 
       function isQuestionExpired(qid) {
-        if (PRACTICE_MODE) return false;
+        if (isPracticeMode()) return false;
         return Boolean(state.questionTimers[qid]?.expired);
       }
 
@@ -1140,7 +1166,7 @@
       function syncStepGates() {
         const map = { 'step-2': 'verbal-body-2', 'step-3': 'deret-body-3', 'step-4': 'ketelitian-body-4', 'step-5': 'personality-body-5' };
         Object.entries(map).forEach(([stepId, bodyId]) => {
-          const started = PRACTICE_MODE || Boolean(state.stepStarted[stepId]);
+          const started = isPracticeMode() || Boolean(state.stepStarted[stepId]);
           document.getElementById(`gate-${stepId}`)?.classList.toggle('hidden', started);
           document.getElementById(bodyId)?.classList.toggle('hidden', !started);
         });
@@ -1156,13 +1182,13 @@
       }
 
       function isStepTimerActive(stepId) {
-        if (PRACTICE_MODE) return false;
+        if (isPracticeMode()) return false;
         if (!['step-2', 'step-3', 'step-4', 'step-5'].includes(stepId)) return false;
         return Boolean(state.stepStarted[stepId]) && !state.timerPausedByStep[stepId];
       }
 
       function toggleStepPause(stepId) {
-        if (PRACTICE_MODE) return showToast('Mode Latihan aktif (timer 10s nonaktif).');
+        if (isPracticeMode()) return showToast('Mode Latihan aktif (timer 10s nonaktif).');
         if (!state.stepStarted[stepId]) return showToast('Tekan tombol "Mulai" terlebih dahulu.', true);
         state.timerPausedByStep[stepId] = !state.timerPausedByStep[stepId];
         saveState(state.timerPausedByStep[stepId] ? 'Dijeda' : 'Timer berjalan');
@@ -1191,7 +1217,7 @@
       }
 
       function countExpiredQuestions() {
-        if (PRACTICE_MODE) return 0;
+        if (isPracticeMode()) return 0;
         const allIds = [...VERBAL_BANK, ...DERET_BANK, ...KETELITIAN_BANK, ...PERSONALITY_BANK].map((q) => q.id);
         return allIds.filter((id) => state.questionTimers[id]?.expired).length;
       }
@@ -1310,6 +1336,25 @@
         });
         form.addEventListener('submit', (e) => {
           e.preventDefault();
+          const errEl = document.getElementById('biodata-error');
+          const namaInput = document.getElementById('nama');
+          const usiaInput = document.getElementById('usia');
+          const nama = namaInput.value.trim();
+          if (!nama) {
+            if (errEl) {
+              errEl.textContent = 'Nama lengkap wajib diisi sebelum melanjutkan.';
+              errEl.classList.remove('hidden');
+            }
+            namaInput.focus();
+            return;
+          }
+          if (usiaInput.value !== '') {
+            const clampedUsia = Math.min(65, Math.max(17, Number(usiaInput.value) || 17));
+            usiaInput.value = String(clampedUsia);
+            state.biodata.usia = String(clampedUsia);
+          }
+          if (errEl) errEl.classList.add('hidden');
+          state.biodata.nama = nama;
           state.biodataSaved = true;
           saveState('Tersimpan lokal');
           showToast('Biodata tersimpan lokal.');
@@ -1354,7 +1399,7 @@
         const current = VERBAL_BANK[state.verbalIndex] || VERBAL_BANK[0];
         const t = getQuestionTimer(current.id);
         const expired = isQuestionExpired(current.id);
-        document.getElementById('verbal-q-timer').textContent = PRACTICE_MODE ? 'Latihan' : !state.stepStarted['step-2'] ? `Siap (${QUESTION_SECONDS}s)` : expired ? 'HABIS' : `${t.remaining}s`;
+        document.getElementById('verbal-q-timer').textContent = isPracticeMode() ? 'Latihan' : !state.stepStarted['step-2'] ? `Siap (${QUESTION_SECONDS}s)` : expired ? 'HABIS' : `${t.remaining}s`;
         document.getElementById('verbal-type-badge').textContent = current.type;
         document.getElementById('verbal-q-counter').textContent = `Soal ${state.verbalIndex + 1} dari 50`;
         document.getElementById('verbal-question-text').textContent = current.q;
@@ -1380,7 +1425,12 @@
             updateBadgesAndProgress();
             const nextIdx = state.verbalIndex + 1;
             if (nextIdx < VERBAL_BANK.length) {
-              showNextPopup(`Soal #${state.verbalIndex + 1} terjawab (${letter}).`, `Lanjut ke #${nextIdx + 1} →`, () => { state.verbalIndex = nextIdx; renderVerbal(); });
+              if (isAutoAdvance()) {
+                state.verbalIndex = nextIdx;
+                renderVerbal();
+              } else {
+                showNextPopup(`Soal #${state.verbalIndex + 1} terjawab (${letter}).`, `Lanjut ke #${nextIdx + 1} →`, () => { state.verbalIndex = nextIdx; renderVerbal(); });
+              }
             }
           });
           optsWrap.appendChild(btn);
@@ -1401,7 +1451,7 @@
         const focusItem = bank[focusIdx] || bank[0];
         const focusTimer = getQuestionTimer(focusItem.id);
 
-        document.getElementById(activeTimerId).textContent = PRACTICE_MODE ? `#${focusIdx + 1}: Latihan` : !state.stepStarted[stepId] ? `#${focusIdx + 1}: Siap (${QUESTION_SECONDS}s)` : focusTimer.expired ? `#${focusIdx + 1}: HABIS` : `#${focusIdx + 1}: ${focusTimer.remaining}s`;
+        document.getElementById(activeTimerId).textContent = isPracticeMode() ? `#${focusIdx + 1}: Latihan` : !state.stepStarted[stepId] ? `#${focusIdx + 1}: Siap (${QUESTION_SECONDS}s)` : focusTimer.expired ? `#${focusIdx + 1}: HABIS` : `#${focusIdx + 1}: ${focusTimer.remaining}s`;
 
         const filtered = bank.map((item, idx) => ({ item, idx })).filter(({ item }) => matchesFilter(stepId, item.id, answersMap));
         const PAGE_SIZE = 10;
@@ -1424,7 +1474,7 @@
             const active = selected === letter;
             return `<button type="button" ${expired ? 'disabled' : ''} data-qid="${item.id}" data-idx="${idx}" data-letter="${letter}" class="mcq-opt flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${expired ? 'border-slate-800 bg-slate-950/50 text-slate-500 cursor-not-allowed' : active ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200' : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'}"><span class="font-bold text-sky-300">${letter}.</span><span class="tabular-nums truncate">${opt}</span></button>`;
           }).join('');
-          const timerBadge = PRACTICE_MODE ? 'Latihan' : !state.stepStarted[stepId] ? `Siap ${QUESTION_SECONDS}s` : expired ? 'Habis' : `${t.remaining}s`;
+          const timerBadge = isPracticeMode() ? 'Latihan' : !state.stepStarted[stepId] ? `Siap ${QUESTION_SECONDS}s` : expired ? 'Habis' : `${t.remaining}s`;
           card.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-400">Soal #${idx + 1}</span><span class="rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${expired ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-400/15 text-amber-300'}">${timerBadge}</span></div><div class="mt-1 text-sm font-extrabold text-white tabular-nums">${item.q}</div><div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">${optsHtml}</div>`;
           card.addEventListener('click', () => { if (!isQuestionExpired(bank[idx].id)) { state[focusKey] = idx; renderCurrentStep(); } });
           wrap.appendChild(card);
@@ -1462,7 +1512,7 @@
         const focusIdx = state.personalityFocusIndex || 0;
         const focusItem = PERSONALITY_BANK[focusIdx] || PERSONALITY_BANK[0];
         const focusTimer = getQuestionTimer(focusItem.id);
-        document.getElementById('personality-active-timer').textContent = PRACTICE_MODE ? `#${focusIdx + 1}: Latihan` : !state.stepStarted['step-5'] ? `#${focusIdx + 1}: Siap (${QUESTION_SECONDS}s)` : focusTimer.expired ? `#${focusIdx + 1}: HABIS` : `#${focusIdx + 1}: ${focusTimer.remaining}s`;
+        document.getElementById('personality-active-timer').textContent = isPracticeMode() ? `#${focusIdx + 1}: Latihan` : !state.stepStarted['step-5'] ? `#${focusIdx + 1}: Siap (${QUESTION_SECONDS}s)` : focusTimer.expired ? `#${focusIdx + 1}: HABIS` : `#${focusIdx + 1}: ${focusTimer.remaining}s`;
 
         const filteredPers = PERSONALITY_BANK.map((item, idx) => ({ item, idx })).filter(({ item }) => matchesFilter('step-5', item.id, state.personalityAnswers));
         const PERS_PAGE_SIZE = 10;
@@ -1479,7 +1529,7 @@
           const expired = isQuestionExpired(item.id);
           const row = document.createElement('div');
           row.className = `rounded-xl border p-4 transition ${idx === focusIdx ? 'border-purple-400/70 bg-slate-900' : 'border-borderdark bg-slate-900/70'}`;
-          const timerBadge = PRACTICE_MODE ? 'Latihan' : !state.stepStarted['step-5'] ? `Siap ${QUESTION_SECONDS}s` : expired ? 'Habis' : `${t.remaining}s`;
+          const timerBadge = isPracticeMode() ? 'Latihan' : !state.stepStarted['step-5'] ? `Siap ${QUESTION_SECONDS}s` : expired ? 'Habis' : `${t.remaining}s`;
           row.innerHTML = `<div class="flex items-start justify-between gap-2"><p class="text-sm font-semibold text-white">${item.q}</p><span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${expired ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-400/15 text-amber-300'}">${timerBadge}</span></div><div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">${letters.map((letter) => `<button type="button" ${expired ? 'disabled' : ''} data-pid="${item.id}" data-idx="${idx}" data-letter="${letter}" class="pers-opt flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition ${expired ? 'border-slate-800 bg-slate-950/50 text-slate-500 cursor-not-allowed' : selected === letter ? 'border-purple-400 bg-purple-500/20 text-purple-100 font-semibold' : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'}"><span class="font-bold text-purple-300">${letter}.</span><span>${item.options[letter]}</span></button>`).join('')}</div>`;
           row.addEventListener('click', () => { if (!isQuestionExpired(PERSONALITY_BANK[idx].id)) { state.personalityFocusIndex = idx; renderPersonality(); } });
           wrap.appendChild(row);
@@ -1559,7 +1609,7 @@
         const idx = Math.min(Math.max(k.currentIndex || 0, 0), KORAN_BANK.length - 1);
         const item = KORAN_BANK[idx];
         const stats = getKoranStats();
-        const canInput = k.running || PRACTICE_MODE;
+        const canInput = k.running || isPracticeMode();
 
         document.getElementById('koran-q-timer').textContent = `${KORAN_LOCKED_SECONDS}s`;
         document.getElementById('koran-timer').textContent = formatTimer(k.remaining);
@@ -1590,7 +1640,7 @@
           badge.textContent = 'Dijeda';
           badge.className = 'rounded-full bg-amber-500/20 px-3 py-1 font-semibold text-amber-300';
         } else {
-          badge.textContent = PRACTICE_MODE ? 'Mode Latihan (Aktif)' : 'Belum Dimulai — Klik Mulai';
+          badge.textContent = isPracticeMode() ? 'Mode Latihan (Aktif)' : 'Belum Dimulai — Klik Mulai';
           badge.className = 'rounded-full bg-slate-800 px-3 py-1 font-semibold text-slate-300';
         }
 
@@ -1613,7 +1663,7 @@
 
       function syncKoranInput() { const inp = document.getElementById('koran-input'); if (inp) inp.value = koranBuffer; }
       function appendKoranDigit(d) {
-        if (!state.koran.running && !PRACTICE_MODE) return showToast('Klik "Mulai" terlebih dahulu.', true);
+        if (!state.koran.running && !isPracticeMode()) return showToast('Klik "Mulai" terlebih dahulu.', true);
         if (koranBuffer.length >= 2) return;
         koranBuffer += String(d);
         syncKoranInput();
@@ -1622,7 +1672,7 @@
 
       function commitKoranAnswer() {
         const k = state.koran;
-        if (!k.running && !PRACTICE_MODE) return showToast('Klik "Mulai" terlebih dahulu.', true);
+        if (!k.running && !isPracticeMode()) return showToast('Klik "Mulai" terlebih dahulu.', true);
         const idx = k.currentIndex || 0;
         const item = KORAN_BANK[idx];
         const raw = (document.getElementById('koran-input').value || koranBuffer).trim();
@@ -1704,7 +1754,7 @@
             t.remaining = 0;
             t.expired = true;
             hideNextPopup();
-            if (AUTO_ADVANCE_ON_EXPIRE) advanceAfterExpireWithinStep(view);
+            if (isAutoAdvance()) advanceAfterExpireWithinStep(view);
             showToast('Waktu soal 10 detik habis.', true);
           }
           saveState('Timer 10s aktif');
@@ -1726,9 +1776,9 @@
         const expiredCount = countExpiredQuestions();
 
         return {
-          portal: 'Portal Seleksi Rekrutmen PT. Musim Mas (Lokal v11)',
-          practiceMode: PRACTICE_MODE,
-          autoAdvanceOnExpire: AUTO_ADVANCE_ON_EXPIRE,
+          portal: 'Portal Seleksi Rekrutmen PT. Musim Mas (Lokal v2.4)',
+          practiceMode: isPracticeMode(),
+          autoAdvanceOnExpire: isAutoAdvance(),
           totalQuestionsStructure: TOTAL_SOAL,
           expiredQuestionsCount: expiredCount,
           token: state.token,
@@ -1743,7 +1793,18 @@
             tesKoran: { ...krStats, total: 50, durationSec: KORAN_LOCKED_SECONDS, remainingSec: state.koran.remaining, answers: state.koran.answers },
             interview: { filled: iCount, total: 50, answers: state.interviewAnswers },
           },
-          _rawState: state,
+          session: {
+            activeView: state.activeView,
+            biodataSaved: state.biodataSaved,
+            verbalIndex: state.verbalIndex,
+            deretFocusIndex: state.deretFocusIndex,
+            ketelitianFocusIndex: state.ketelitianFocusIndex,
+            personalityFocusIndex: state.personalityFocusIndex,
+            filters: state.filters,
+            questionTimers: state.questionTimers,
+            stepStarted: state.stepStarted,
+            timerPausedByStep: state.timerPausedByStep,
+          },
         };
       }
 
@@ -1781,25 +1842,25 @@
 
         const b = state.biodata;
         const rows = [
-            ['Token', state.token],
-            ['Mode', PRACTICE_MODE ? 'Latihan (Tanpa Timer 10s)' : 'Standar (Timer 10s)'],
-            ['Nama Lengkap', b.nama || '-'],
-            ['Tempat, Tgl Lahir', `${b.tempatLahir || '-'}${b.tglLahir ? `, ${b.tglLahir}` : ''}`],
-            ['Usia / Gender', `${b.usia || '-'} thn · ${b.gender || '-'}`],
-            ['Domisili', b.domisili || '-'],
-            ['Pendidikan', b.pendidikan || '-'],
-            ['WhatsApp', b.wa || '-'],
-            ['Posisi Dilamar', b.posisi || '-'],
-            ['Alamat Rumah', b.alamat || '-'],
-            ['Antonim & Sinonim', `${s.antonimSinonim.score}/50 benar (${s.antonimSinonim.answered} terjawab)`],
-            ['Deret Matematika', `${s.deretMatematika.score}/50 benar (${s.deretMatematika.answered} terjawab)`],
-            ['Tes Ketelitian', `${s.tesKetelitian.score}/50 benar (${s.tesKetelitian.answered} terjawab)`],
-            ['Total Objektif', `${s.objectiveTotal.score}/150 (${s.objectiveTotal.accuracyPct}%)`],
-            ['Tes Kepribadian', `${s.kepribadian.count}/50 terisi`],
-            ['Tes Koran', `${s.tesKoran.answered}/50 terjawab · ${s.tesKoran.correct} benar (${s.tesKoran.accuracyPct}%) · Sisa ${formatTimer(s.tesKoran.remainingSec)}`],
-            ['Interview Kerja', `${s.interview.filled}/50 terisi`],
-            ['Timeout 10s', `${p.expiredQuestionsCount}/${TOTAL_SOAL}`],
-          ];
+          ['Token', state.token],
+          ['Mode', isPracticeMode() ? 'Latihan (Tanpa Timer 10s)' : 'Standar (Timer 10s)'],
+          ['Nama Lengkap', b.nama || '-'],
+          ['Tempat, Tgl Lahir', `${b.tempatLahir || '-'}${b.tglLahir ? `, ${b.tglLahir}` : ''}`],
+          ['Usia / Gender', `${b.usia || '-'} thn · ${b.gender || '-'}`],
+          ['Domisili', b.domisili || '-'],
+          ['Pendidikan', b.pendidikan || '-'],
+          ['WhatsApp', b.wa || '-'],
+          ['Posisi Dilamar', b.posisi || '-'],
+          ['Alamat Rumah', b.alamat || '-'],
+          ['Antonim & Sinonim', `${s.antonimSinonim.score}/50 benar (${s.antonimSinonim.answered} terjawab)`],
+          ['Deret Matematika', `${s.deretMatematika.score}/50 benar (${s.deretMatematika.answered} terjawab)`],
+          ['Tes Ketelitian', `${s.tesKetelitian.score}/50 benar (${s.tesKetelitian.answered} terjawab)`],
+          ['Total Objektif', `${s.objectiveTotal.score}/150 (${s.objectiveTotal.accuracyPct}%)`],
+          ['Tes Kepribadian', `${s.kepribadian.count}/50 terisi`],
+          ['Tes Koran', `${s.tesKoran.answered}/50 terjawab · ${s.tesKoran.correct} benar (${s.tesKoran.accuracyPct}%) · Sisa ${formatTimer(s.tesKoran.remainingSec)}`],
+          ['Interview Kerja', `${s.interview.filled}/50 terisi`],
+          ['Timeout 10s', `${p.expiredQuestionsCount}/${TOTAL_SOAL}`],
+        ];
         document.getElementById('summary-table-body').innerHTML = rows.map(([k, v]) => `<tr><td class="px-4 py-3 font-medium text-slate-400">${k}</td><td class="px-4 py-3 font-semibold text-white">${escapeHtml(String(v))}</td></tr>`).join('');
       }
 
@@ -1822,18 +1883,20 @@
 
         const practiceBtn = document.getElementById('btn-toggle-practice-mode');
         practiceBtn.addEventListener('click', () => {
-          PRACTICE_MODE = !PRACTICE_MODE;
-          practiceBtn.textContent = PRACTICE_MODE ? 'Latihan' : 'Standar';
+          state.practiceMode = !isPracticeMode();
+          saveState(isPracticeMode() ? 'Mode Latihan' : 'Mode Standar');
+          syncModeButtons();
           syncStepGates();
           renderCurrentStep();
-          showToast(PRACTICE_MODE ? 'Mode Latihan aktif.' : 'Mode Standar aktif.');
+          showToast(isPracticeMode() ? 'Mode Latihan aktif.' : 'Mode Standar aktif.');
         });
 
         const lockBtn = document.getElementById('btn-toggle-lock-mode');
         lockBtn.addEventListener('click', () => {
-          AUTO_ADVANCE_ON_EXPIRE = !AUTO_ADVANCE_ON_EXPIRE;
-          lockBtn.textContent = AUTO_ADVANCE_ON_EXPIRE ? 'Auto-Next: ON' : 'Auto-Next: OFF';
-          showToast(AUTO_ADVANCE_ON_EXPIRE ? 'Auto-next saat timeout aktif.' : 'Auto-next saat timeout mati.');
+          state.autoAdvanceOnExpire = !isAutoAdvance();
+          saveState(isAutoAdvance() ? 'Auto-Next ON' : 'Auto-Next OFF');
+          syncModeButtons();
+          showToast(isAutoAdvance() ? 'Auto-next saat timeout aktif.' : 'Auto-next saat timeout mati.');
         });
 
         document.querySelectorAll('[data-filter-step]').forEach((sel) => {
@@ -1853,16 +1916,46 @@
           reader.onload = () => {
             try {
               const parsed = JSON.parse(String(reader.result || '{}'));
-              const incoming = parsed._rawState || parsed;
+              const incoming = parsed._rawState || parsed.session || parsed;
               if (!incoming || typeof incoming !== 'object') throw new Error('Format tidak valid');
+              const hasKnownShape = Boolean(
+                parsed._rawState ||
+                parsed.scores ||
+                incoming.biodata ||
+                incoming.koran ||
+                incoming.verbalAnswers ||
+                incoming.interviewAnswers
+              );
+              if (!hasKnownShape) throw new Error('Struktur JSON tidak sesuai');
+              const mergedVerbal = incoming.verbalAnswers || parsed.scores?.antonimSinonim?.answers || {};
+              const mergedDeret = incoming.deretAnswers || parsed.scores?.deretMatematika?.answers || {};
+              const mergedKetelitian = incoming.ketelitianAnswers || parsed.scores?.tesKetelitian?.answers || {};
+              const mergedPersonality = incoming.personalityAnswers || parsed.scores?.kepribadian?.answers || {};
+              const mergedInterview = incoming.interviewAnswers || parsed.scores?.interview?.answers || {};
+              const mergedBiodata = incoming.biodata || parsed.biodata || {};
+              const mergedKoran = incoming.koran || (parsed.scores?.tesKoran ? {
+                answers: parsed.scores.tesKoran.answers || {},
+                remaining: parsed.scores.tesKoran.remainingSec,
+              } : {});
+              clearInterval(koranInterval);
+              koranBuffer = '';
+              syncKoranInput();
               const def = defaultState();
               state = {
                 ...def,
                 ...incoming,
                 activeView: normalizeView(incoming.activeView),
-                biodata: { ...def.biodata, ...(incoming.biodata || {}) },
+                practiceMode: typeof incoming.practiceMode === 'boolean' ? incoming.practiceMode : def.practiceMode,
+                autoAdvanceOnExpire: typeof incoming.autoAdvanceOnExpire === 'boolean' ? incoming.autoAdvanceOnExpire : def.autoAdvanceOnExpire,
+                token: typeof (incoming.token || parsed.token) === 'string' && (incoming.token || parsed.token).trim() ? String(incoming.token || parsed.token).trim() : def.token,
+                biodataSaved: typeof incoming.biodataSaved === 'boolean' ? incoming.biodataSaved : Boolean(mergedBiodata.nama),
+                biodata: { ...def.biodata, ...mergedBiodata },
                 filters: { ...def.filters, ...(incoming.filters || {}) },
-                interviewAnswers: incoming.interviewAnswers || {},
+                verbalAnswers: mergedVerbal,
+                deretAnswers: mergedDeret,
+                ketelitianAnswers: mergedKetelitian,
+                personalityAnswers: mergedPersonality,
+                interviewAnswers: mergedInterview,
                 questionTimers: incoming.questionTimers || {},
                 stepStarted: { ...def.stepStarted, ...(incoming.stepStarted || {}) },
                 timerPausedByStep: { ...def.timerPausedByStep, ...(incoming.timerPausedByStep || {}) },
@@ -1872,15 +1965,17 @@
                 personalityFocusIndex: clampIndex(incoming.personalityFocusIndex, PERSONALITY_BANK.length - 1),
                 koran: {
                   ...def.koran,
-                  ...(incoming.koran || {}),
+                  ...mergedKoran,
                   running: false,
                   duration: KORAN_LOCKED_SECONDS,
-                  remaining: sanitizeKoranRemaining(incoming.koran?.remaining),
-                  currentIndex: clampIndex(incoming.koran?.currentIndex, KORAN_BANK.length - 1),
+                  remaining: sanitizeKoranRemaining(mergedKoran.remaining),
+                  currentIndex: clampIndex(mergedKoran.currentIndex, KORAN_BANK.length - 1),
                 },
               };
               saveState('Sesi diimpor');
               hydrateBiodataForm();
+              hydrateFilters();
+              syncModeButtons();
               setActiveView('summary');
               showToast('Sesi JSON berhasil dipulihkan.');
             } catch (_) {
@@ -1941,7 +2036,7 @@
             'interview_terisi_50', 'interview_jawaban_json',
           ];
           const values = [
-            p.token, PRACTICE_MODE ? 'latihan' : 'standar',
+            p.token, isPracticeMode() ? 'latihan' : 'standar',
             p.biodata.nama, p.biodata.tempatLahir, p.biodata.tglLahir, p.biodata.usia, p.biodata.gender,
             p.biodata.domisili, p.biodata.pendidikan, p.biodata.wa, p.biodata.posisi, p.biodata.alamat,
             p.expiredQuestionsCount, s.antonimSinonim.score, s.deretMatematika.score, s.tesKetelitian.score,
@@ -1951,7 +2046,8 @@
           ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`);
           downloadFile(
             `rekap-300-soal-${state.token}.csv`,
-            `\uFEFF${headers.join(',')}\n${values.join(',')}`,
+            `﻿${headers.join(',')}
+${values.join(',')}`,
             'text/csv;charset=utf-8;'
           );
           showToast('File CSV diunduh.');
@@ -1987,9 +2083,8 @@
           clearInterval(questionInterval);
           localStorage.removeItem(STORAGE_KEY);
           state = defaultState();
-          document.querySelectorAll('[data-filter-step]').forEach((sel) => {
-            sel.value = 'all';
-          });
+          hydrateFilters();
+          syncModeButtons();
           saveState('Sesi direset');
           hydrateBiodataForm();
           startPerQuestionTimerLoop();
@@ -2001,6 +2096,8 @@
       }
 
       hydrateBiodataForm();
+      hydrateFilters();
+      syncModeButtons();
       bindBiodataEvents();
       bindGlobalEvents();
       setActiveView(state.activeView || 'step-1');
